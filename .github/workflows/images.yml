@@ -55,7 +55,7 @@ jobs:
   build:
     name: Build and push Core + Gateway images
     # Never from a fork: this job pushes images and may trigger a redeploy.
-    if: github.repository_owner == 'amajorai'
+    if: github.repository_owner == 'ryuhq'
     # A FIXED label, never ubuntu-latest. The binaries are linked on this runner
     # and run in debian:trixie-slim (glibc 2.41), so the runner's glibc must not
     # be newer than 2.41, and it must be at least 2.38 for the prebuilt ONNX
