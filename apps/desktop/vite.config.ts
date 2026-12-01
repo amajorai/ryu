@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/postcss";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { dropInheritedDevStackEnv } from "./vite-dev-env.ts";
 import { unifyFramerMotion } from "./vite-framer-motion.ts";
 
 // Keep individual icon modules available to Rollup. The package production
@@ -31,6 +32,10 @@ function standaloneAppName(): string {
 			: undefined;
 	return (typeof name === "string" ? name.trim() : "") || "Ryu App";
 }
+
+// The local dev stack's tokens come only from `.env.development.local`, never
+// from the shell that started Vite (see vite-dev-env.ts).
+dropInheritedDevStackEnv();
 
 export default defineConfig({
 	plugins: [react(), unifyFramerMotion()],

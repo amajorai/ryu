@@ -20,6 +20,11 @@ import {
 } from "@/lib/browser-core-setup.ts";
 import { detectBrowserDevice } from "@/lib/browser-device.ts";
 import {
+	claimDevAutoSignIn,
+	DEV_SIGN_IN_ENABLED,
+	devSignIn,
+} from "@/lib/dev-sign-in.ts";
+import {
 	markLocalNudgeShown,
 	preferLocalCoreIfReachable,
 	preferLocalOrCloud,
@@ -37,8 +42,18 @@ import {
 	startDeviceAuth,
 } from "../../lib/oauth.ts";
 import { useAppStore } from "../store/useAppStore.ts";
+import { DevSignInButton } from "./login-dev-sign-in.tsx";
 
 const IS_WEBAPP = import.meta.env.VITE_RYU_SURFACE === "webapp";
+
+// Dev builds against a local server only (see lib/dev-sign-in.ts): adopt the
+// seeded dev session the same way a finished device sign-in is adopted.
+async function completeDevSignIn(): Promise<void> {
+	const token = await devSignIn();
+	await storeSessionToken(token);
+	await preferLocalOrCloud();
+	useAppStore.getState().setPendingAuthToken(token);
+}
 
 export default function LoginPage() {
 	const tl = useLiteralMessages();
@@ -323,7 +338,7 @@ export default function LoginPage() {
 
 	return (
 		// top area used as drag region
-		<div className="size-full" data-tauri-drag-region="true">
+		<div className="relative size-full" data-tauri-drag-region="true">
 			<LoginView
 				coreReady={coreReady}
 				coreStarting={IS_WEBAPP && coreStatus === "starting"}
@@ -350,6 +365,12 @@ export default function LoginPage() {
 				verificationUri={verificationUri}
 				waiting={waiting}
 			/>
+			{DEV_SIGN_IN_ENABLED ? (
+				<DevSignInButton
+					claimAutoStart={claimDevAutoSignIn}
+					onSignIn={completeDevSignIn}
+				/>
+			) : null}
 		</div>
 	);
 }

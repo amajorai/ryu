@@ -3,6 +3,7 @@
 import { execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { applyDevCoreToken } from "../../../scripts/dev-core-token.mjs";
 import {
 	applyDevBinaryOverrides,
 	browserSidecarOutputPath,
@@ -23,6 +24,9 @@ process.env.CARGO_TARGET_DIR = sharedTarget;
 if (!(process.env.RYU_PROFILE ?? "").trim()) {
 	process.env.RYU_PROFILE = "dev";
 }
+// Dev profile: a stable RYU_TOKEN shared with the browser build's dev E2E path
+// (scripts/dev-core-token.mjs). No-op for any other profile.
+applyDevCoreToken(process.env, path.resolve(import.meta.dirname, "../../.."));
 
 const healthUrl = coreHealthUrl();
 if (await hasHealthyCore(healthUrl)) {

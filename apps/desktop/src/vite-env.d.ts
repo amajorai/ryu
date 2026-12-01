@@ -12,5 +12,9 @@ interface ImportMetaEnv {
 	readonly VITE_PLAYGROUND?: string;
 	readonly VITE_POSTHOG_HOST?: string;
 	readonly VITE_POSTHOG_KEY?: string;
+	/** Dev builds only (`lib/dev-sign-in.ts`): "1" signs in at the login screen on its own. */
+	readonly VITE_RYU_DEV_AUTO_SIGN_IN?: string;
+	/** Dev builds only: written to .env.development.local by the local server's dev seed. */
+	readonly VITE_RYU_DEV_SESSION_TOKEN?: string;
 	readonly VITE_SENTRY_DSN?: string;
 }
